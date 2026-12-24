@@ -675,6 +675,9 @@ pub struct RafxGraphicsPipelineDef<'a> {
     pub color_formats: &'a [RafxFormat],
     pub depth_stencil_format: Option<RafxFormat>,
     pub sample_count: RafxSampleCount,
+    /// Metal: the pipeline draws encoded indirect counts. Apple's driver aborts building some
+    /// pipelines this way, so only for the ones that do.
+    pub indirect_count: bool,
     pub debug_name: Option<&'a str>,
 }
 

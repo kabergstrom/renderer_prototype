@@ -52,5 +52,8 @@ pub use pipeline::*;
 mod query_pool;
 pub use query_pool::*;
 
+mod indirect_count;
+pub use indirect_count::*;
+
 mod internal;
 pub(crate) use internal::*;

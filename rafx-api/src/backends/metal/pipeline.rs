@@ -225,6 +225,10 @@ impl RafxPipelineMetal {
             pipeline.set_vertex_descriptor(Some(vertex_descriptor));
 
             pipeline.set_input_primitive_topology(pipeline_def.primitive_topology.into());
+            pipeline.set_support_indirect_command_buffers(
+                pipeline_def.indirect_count
+                    && device_context.metal_features().supports_indirect_count,
+            );
 
             //
             // Shared code beyond this point for vertex/mesh path

@@ -278,6 +278,8 @@ pub struct MetalFeatures {
     pub supports_combined_msaa_store_and_resolve_action: bool,
     pub supports_cube_map_texture_arrays: bool,
     pub supports_resource_heaps: bool,
+    /// Metal 3: GPU-encoded indirect command buffers, and buffer GPU addresses.
+    pub supports_indirect_count: bool,
 }
 
 impl MetalFeatures {
@@ -370,6 +372,7 @@ impl MetalFeatures {
             supports_combined_msaa_store_and_resolve_action,
             supports_cube_map_texture_arrays,
             supports_resource_heaps,
+            supports_indirect_count: device.supports_family(MTLGPUFamily::Metal3),
         }
     }
 

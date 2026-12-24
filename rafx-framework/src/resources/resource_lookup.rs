@@ -1014,6 +1014,7 @@ impl ResourceLookupSet {
                         vertex_layout: &vertex_layout,
 
                         color_formats: &render_target_meta.color_formats(),
+                        indirect_count: false,
                         depth_stencil_format: render_target_meta.depth_stencil_format(),
                         sample_count: render_target_meta.sample_count(),
                         debug_name: debug_name.as_deref(),

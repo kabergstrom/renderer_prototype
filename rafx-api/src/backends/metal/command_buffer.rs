@@ -1,6 +1,7 @@
 use crate::metal::{
     ArgumentBufferData, BarrierFlagsMetal, RafxBufferMetal, RafxCommandPoolMetal,
-    RafxDescriptorSetArrayMetal, RafxDescriptorSetHandleMetal, RafxPipelineMetal,
+    RafxDescriptorSetArrayMetal, RafxDescriptorSetHandleMetal, RafxIndirectCountMetal,
+    RafxIndirectCountRunMetal, RafxPipelineMetal,
     RafxQueryPoolMetal, RafxQueueMetal, RafxRootSignatureMetal, RafxTextureMetal,
 };
 use crate::{
@@ -1147,6 +1148,51 @@ impl RafxCommandBufferMetal {
                 );
         }
         Ok(())
+    }
+
+    /// Encodes counted draws for the next render pass, which starts with
+    /// `cmd_use_encoded_indirect_counts`. Outside a render pass, once the arguments are written
+    /// and a barrier recorded.
+    pub fn cmd_encode_indirect_counts(
+        &self,
+        counts: &mut RafxIndirectCountMetal,
+        runs: &[RafxIndirectCountRunMetal<'_>],
+    ) -> RafxResult<()> {
+        objc::rc::autoreleasepool(|| {
+            let mut inner = self.inner.borrow_mut();
+            Self::do_end_current_encoders(&self.queue, &mut *inner, true)?;
+            let encoder = inner
+                .command_buffer
+                .as_ref()
+                .unwrap()
+                .new_compute_command_encoder()
+                .to_owned();
+            if inner.debug_names_enabled {
+                encoder.set_label("encode indirect counts");
+            }
+            inner.compute_encoder = Some(encoder.clone());
+            // The next compute pipeline binds as the first of its encoder.
+            inner.last_pipeline_type = None;
+            self.wait_for_barriers(&*inner)?;
+            counts.encode(self.queue.device_context().device(), &encoder, runs)?;
+            Self::do_end_current_encoders(&self.queue, &mut *inner, true)
+        })
+    }
+
+    pub fn cmd_use_encoded_indirect_counts(
+        &self,
+        counts: &RafxIndirectCountMetal,
+    ) {
+        counts.make_resident(self.inner.borrow().render_encoder.as_ref().unwrap());
+    }
+
+    pub fn cmd_draw_encoded_indirect_count(
+        &self,
+        counts: &RafxIndirectCountMetal,
+        run: u32,
+    ) {
+        self.flush_dynamic_offsets();
+        counts.execute(self.inner.borrow().render_encoder.as_ref().unwrap(), run);
     }
 
     pub fn cmd_draw_mesh(
